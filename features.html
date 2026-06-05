@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fini App — Feature Map</title>
+  <style>
+    :root {
+      --bg: #0f0f1a; --surface: #1a1a2e; --card: #1e1e35;
+      --border: rgba(255,255,255,0.08); --accent: #7c6bf0;
+      --green: #4caf50; --amber: #ffa726; --red: #f44336;
+      --blue: #42a5f5; --teal: #2dd4bf; --gold: #d4af37;
+      --text: #e8e8f0; --muted: #888; --tag-bg: rgba(124,107,240,0.15);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 32px 24px; max-width: 1200px; margin: 0 auto; }
+    h1 { font-size: 2rem; font-weight: 800; margin-bottom: 4px; }
+    h1 span { color: var(--accent); }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 32px; }
+    h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
+    h3 { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 8px; }
+    .grid { display: grid; gap: 14px; margin-bottom: 14px; }
+    .g2 { grid-template-columns: 1fr 1fr; }
+    .g3 { grid-template-columns: repeat(3, 1fr); }
+    .g4 { grid-template-columns: repeat(4, 1fr); }
+    @media(max-width:900px) { .g3,.g4 { grid-template-columns: 1fr 1fr; } }
+    @media(max-width:600px) { .g2,.g3,.g4 { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .card-accent { border-color: rgba(124,107,240,0.35); }
+    .section-label { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin: 28px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .badge { display: inline-block; font-size: 0.65rem; font-weight: 700; padding: 2px 7px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.05em; vertical-align: middle; margin-left: 4px; }
+    .done   { background: rgba(76,175,80,0.18);  color: var(--green); }
+    .wip    { background: rgba(124,107,240,0.2); color: var(--accent); }
+    .todo   { background: rgba(255,167,38,0.18); color: var(--amber); }
+    code { font-family: 'Consolas','Fira Code',monospace; font-size: 0.78rem; background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 4px; color: #c9b9ff; }
+    ul { list-style: none; }
+    ul li { font-size: 0.86rem; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.03); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    ul li:last-child { border-bottom: none; }
+    .feat-name { flex: 1; }
+    .feat-loc { color: var(--muted); font-size: 0.75rem; flex-shrink: 0; }
+    .screen-chip { display: inline-block; font-size: 0.68rem; padding: 1px 7px; border-radius: 10px; background: rgba(255,255,255,0.06); color: var(--muted); margin-right: 3px; white-space: nowrap; }
+    .chip-teal   { background: rgba(45,212,191,0.12); color: var(--teal); }
+    .chip-violet { background: rgba(124,107,240,0.14); color: var(--accent); }
+    .chip-gold   { background: rgba(212,175,55,0.14); color: var(--gold); }
+    .chip-green  { background: rgba(76,175,80,0.14); color: var(--green); }
+    .chip-amber  { background: rgba(255,167,38,0.14); color: var(--amber); }
+    .chip-red    { background: rgba(244,67,54,0.14); color: var(--red); }
+    .chip-blue   { background: rgba(66,165,245,0.14); color: var(--blue); }
+    hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; font-size: 0.78rem; }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th { text-align: left; color: var(--muted); font-weight: 600; padding: 7px 10px; border-bottom: 1px solid var(--border); }
+    td { padding: 7px 10px; border-bottom: 1px solid rgba(255,255,255,0.03); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+  </style>
+</head>
+<body>
+
+<h1><span>Fini</span> — Feature Map</h1>
+<p class="subtitle">Every feature, where it lives, how to access it · Updated 2026-06-04</p>
+
+<div class="legend">
+  <span class="legend-item"><span class="badge done">done</span> Implemented &amp; on-device verified</span>
+  <span class="legend-item"><span class="badge wip">wip</span> In progress (Round 4)</span>
+  <span class="legend-item"><span class="badge todo">todo</span> Planned, not started</span>
+</div>
+
+<!-- ═══════════════════════════════════════════════ CORE FINANCE ══ -->
+<div class="section-label">Core Finance</div>
+<div class="grid g3">
+
+  <div class="card card-accent">
+    <h2>💰 Capital &amp; NET Balance <span class="badge wip">wip</span></h2>
+    <h3>How to access</h3>
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">Dashboard → NET card (edit icon) · First-launch dialog</p>
+    <ul>
+      <li><span class="feat-name">Capital onboarding dialog</span><span class="screen-chip chip-violet">Dashboard</span></li>
+      <li><span class="feat-name">Edit capital (pencil icon on NET card)</span><span class="screen-chip chip-violet">Dashboard</span></li>
+      <li><span class="feat-name">Income keyword filtering (Employer, salary…)</span><span class="screen-chip chip-violet">Settings → Finance</span></li>
+      <li><span class="feat-name">NET = capital − cashLend − savingsPots</span><span class="screen-chip chip-violet">Dashboard</span></li>
+      <li><span class="feat-name">FinancialSyncCoordinator (single source of truth)</span><span class="screen-chip">Architecture</span></li>
+    </ul>
+  </div>
+
+  <div class="card card-accent">
+    <h2>🏦 Savings Pots <span class="badge wip">wip</span></h2>
+    <h3>How to access</h3>
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">Dashboard → Savings Pots card → "+" FAB</p>
+    <ul>
+      <li><span class="feat-name">Add pot (deducts from NET)</span><span class="screen-chip chip-violet">Dashboard</span></li>
+      <li><span class="feat-name">Release pot (returns to NET)</span><span class="screen-chip chip-violet">Dashboard</span></li>
+      <li><span class="feat-name">Spent (consumed, no return)</span><span class="screen-chip chip-violet">Dashboard</span></li>
+      <li><span class="feat-name">Pot history (active / released / spent)</span><span class="screen-chip chip-violet">Dashboard</span></li>
+      <li><span class="feat-name">Total locked amount chip</span><span class="screen-chip chip-violet">Dashboard</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>🎯 Savings Goals <span class="badge done">done</span></h2>
+    <h3>How to access</h3>
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">Dashboard → Goals card → "+" button</p>
+    <ul>
+      <li><span class="feat-name">Add goal (name, target, optional date)</span><span class="screen-chip chip-violet">Dashboard</span></li>
+      <li><span class="feat-name">Contribute to goal</span><span class="screen-chip chip-violet">Dashboard</span></li>
+      <li><span class="feat-name">Progress bar per goal</span><span class="screen-chip chip-violet">Dashboard</span></li>
+      <li><span class="feat-name">Delete goal</span><span class="screen-chip chip-violet">Dashboard</span></li>
+      <li><span class="feat-name">Forecast: projected month-end balance</span><span class="screen-chip chip-violet">Dashboard</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>🚨 Emergency Fund <span class="badge done">done</span></h2>
+    <h3>How to access</h3>
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">Dashboard → Emergency Fund card</p>
+    <ul>
+      <li><span class="feat-name">Months of runway = savings ÷ burn rate</span><span class="screen-chip chip-violet">Dashboard</span></li>
+      <li><span class="feat-name">Status: Critical / Low / OK / Excellent</span><span class="screen-chip chip-violet">Dashboard</span></li>
+      <li><span class="feat-name">Target: 6-month runway guide</span><span class="screen-chip chip-violet">Dashboard</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>📊 50/30/20 Budget Rule <span class="badge done">done</span></h2>
+    <h3>How to access</h3>
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">Dashboard → Rule card</p>
+    <ul>
+      <li><span class="feat-name">Needs (50%) progress bar</span><span class="screen-chip chip-violet">Dashboard</span></li>
+      <li><span class="feat-name">Wants (30%) progress bar</span><span class="screen-chip chip-violet">Dashboard</span></li>
+      <li><span class="feat-name">Savings (20%) progress bar</span><span class="screen-chip chip-violet">Dashboard</span></li>
+      <li><span class="feat-name">Savings rate %</span><span class="screen-chip chip-violet">Dashboard</span></li>
+      <li><span class="feat-name">Category NeedType drives classification</span><span class="screen-chip">Categories tab</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>🔥 Gamification <span class="badge done">done</span></h2>
+    <h3>How to access</h3>
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">Dashboard → Weekly Recap card</p>
+    <ul>
+      <li><span class="feat-name">🦉 Spending personality (4 types)</span><span class="screen-chip chip-violet">Dashboard</span></li>
+      <li><span class="feat-name">🔥 Consecutive-day streak counter</span><span class="screen-chip chip-violet">Dashboard</span></li>
+      <li><span class="feat-name">Week spend + top category</span><span class="screen-chip chip-violet">Dashboard</span></li>
+      <li><span class="feat-name">Share recap via Intent.ACTION_SEND</span><span class="screen-chip chip-violet">Dashboard</span></li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════ TRANSACTIONS ══ -->
+<div class="section-label">Transaction Tracking</div>
+<div class="grid g3">
+
+  <div class="card">
+    <h2>📱 SMS Auto-Import <span class="badge done">done</span></h2>
+    <h3>How to access</h3>
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">Auto · Settings → SMS → Scan Now</p>
+    <ul>
+      <li><span class="feat-name">40+ bank/payment sender whitelist</span><span class="screen-chip">Background</span></li>
+      <li><span class="feat-name">Daily 9 PM AlarmManager trigger</span><span class="screen-chip">Background</span></li>
+      <li><span class="feat-name">Amount/merchant/type/balance extraction</span><span class="screen-chip">Background</span></li>
+      <li><span class="feat-name">LLM fallback categorization (confidence &lt;0.85)</span><span class="screen-chip">Background</span></li>
+      <li><span class="feat-name">SmsLog dedup (by Android SMS ID)</span><span class="screen-chip">Background</span></li>
+      <li><span class="feat-name">READ_SMS permission + Scan Now button</span><span class="screen-chip chip-amber">Settings → SMS</span></li>
+    </ul>
+  </div>
+
+  <div class="card card-accent">
+    <h2>🔄 Duplicate Detection <span class="badge wip">wip</span></h2>
+    <h3>How to access</h3>
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">Auto (during SMS scan)</p>
+    <ul>
+      <li><span class="feat-name">Match by amount ±1% + date ±5 min</span><span class="screen-chip">Background</span></li>
+      <li><span class="feat-name">Merge UPI notification + bank SMS</span><span class="screen-chip">Background</span></li>
+      <li><span class="feat-name">additionalSmsData field (JSON array of bodies)</span><span class="screen-chip">DB</span></li>
+      <li><span class="feat-name">Best merchant name wins on merge</span><span class="screen-chip">Background</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>✏️ Manual Entry <span class="badge done">done</span></h2>
+    <h3>How to access</h3>
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">Dock → Add Transaction tab</p>
+    <ul>
+      <li><span class="feat-name">Amount, merchant, category, date picker</span><span class="screen-chip chip-green">Add tab</span></li>
+      <li><span class="feat-name">Rich-text description (bold/italic/code/markdown)</span><span class="screen-chip chip-green">Add tab</span></li>
+      <li><span class="feat-name">Color tag picker (7 colors)</span><span class="screen-chip chip-green">Add tab</span></li>
+      <li><span class="feat-name">Debit / Credit toggle</span><span class="screen-chip chip-green">Add tab</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>📋 Transaction History <span class="badge done">done</span></h2>
+    <h3>How to access</h3>
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">Swipe left from Dashboard</p>
+    <ul>
+      <li><span class="feat-name">Search by merchant / category</span><span class="screen-chip chip-teal">History</span></li>
+      <li><span class="feat-name">Filter: All / Debits / Credits / Unverified</span><span class="screen-chip chip-teal">History</span></li>
+      <li><span class="feat-name">Swipe-left to delete (4s undo snackbar)</span><span class="screen-chip chip-teal">History</span></li>
+      <li><span class="feat-name">Tap → detail sheet (merchant, balance, SMS body)</span><span class="screen-chip chip-teal">History</span></li>
+      <li><span class="feat-name">Color accent bar per transaction</span><span class="screen-chip chip-teal">History</span></li>
+      <li><span class="feat-name">Back → Dashboard button</span><span class="screen-chip chip-teal">History</span></li>
+    </ul>
+  </div>
+
+  <div class="card card-accent">
+    <h2>🏷️ Category Resolution <span class="badge wip">wip</span></h2>
+    <h3>How to access</h3>
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">Auto (chatbot + SMS) · Dock → Categories</p>
+    <ul>
+      <li><span class="feat-name">Fuzzy match by name / keyword</span><span class="screen-chip">Chatbot</span></li>
+      <li><span class="feat-name">Auto-create if keyword not found</span><span class="screen-chip">Chatbot</span></li>
+      <li><span class="feat-name">History shows category.name not raw id</span><span class="screen-chip chip-teal">History</span></li>
+      <li><span class="feat-name">Category CRUD with emoji + color + NeedType</span><span class="screen-chip chip-green">Categories tab</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>📤 Export <span class="badge done">done</span></h2>
+    <h3>How to access</h3>
+    <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">Analytics → Charts tab · Dashboard share icon</p>
+    <ul>
+      <li><span class="feat-name">PDF Report (PdfDocument, A4)</span><span class="screen-chip chip-blue">Analytics</span></li>
+      <li><span class="feat-name">CSV Export (FileProvider share)</span><span class="screen-chip chip-blue">Analytics</span></li>
+      <li><span class="feat-name">Plain-text monthly summary share</span><span class="screen-chip chip-violet">Dashboard</span></li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════ ANALYTICS ══ -->
+<div class="section-label">Analytics &amp; Insights</div>
+<div class="grid g3">
+
+  <div class="card">
+    <h2>📈 Charts Tab <span class="badge done">done</span></h2>
+    <h3>Dock → Analytics → Charts</h3>
+    <ul>
+      <li><span class="feat-name">Category donut chart (Canvas)</span></li>
+      <li><span class="feat-name">3-month trend bar chart</span></li>
+      <li><span class="feat-name">Date filter: Today/Week/Month/3M/6M/Year</span></li>
+      <li><span class="feat-name">PDF + CSV export buttons</span></li>
+    </ul>
+  </div>
+
+  <div class="card card-accent">
+    <h2>🤝 Lend Tab <span class="badge wip">wip</span></h2>
+    <h3>Dock → Analytics → Lend</h3>
+    <ul>
+      <li><span class="feat-name">Active + repaid lend records</span><span class="badge done">done</span></li>
+      <li><span class="feat-name">Cash vs Online lend distinction</span><span class="badge wip">wip</span></li>
+      <li><span class="feat-name">Link lend to DEBIT transaction</span><span class="badge wip">wip</span></li>
+      <li><span class="feat-name">Timeline: Lent → Due → Repaid</span><span class="badge wip">wip</span></li>
+      <li><span class="feat-name">Repaid: link CREDIT transaction → update category</span><span class="badge wip">wip</span></li>
+      <li><span class="feat-name">Cash repayment: optionally add to NET</span><span class="badge wip">wip</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>💾 Savings Tab <span class="badge done">done</span></h2>
+    <h3>Dock → Analytics → Savings</h3>
+    <ul>
+      <li><span class="feat-name">Income vs expense summary</span></li>
+      <li><span class="feat-name">Savings rate progress</span></li>
+      <li><span class="feat-name">Needs / Wants / Savings split</span></li>
+      <li><span class="feat-name">Top income sources list</span></li>
+    </ul>
+  </div>
+
+  <div class="card card-accent">
+    <h2>📊 Investments Tab <span class="badge wip">wip</span></h2>
+    <h3>Dock → Analytics → Investments</h3>
+    <ul>
+      <li><span class="feat-name">SIP total + transaction count</span><span class="badge done">done</span></li>
+      <li><span class="feat-name">Platform breakdown (Groww, Zerodha…)</span><span class="badge done">done</span></li>
+      <li><span class="feat-name">Color-coded platform accent bars</span><span class="badge wip">wip</span></li>
+      <li><span class="feat-name">Link transaction to investment</span><span class="badge wip">wip</span></li>
+      <li><span class="feat-name">investmentPlatform field on Transaction</span><span class="badge wip">wip</span></li>
+    </ul>
+  </div>
+
+  <div class="card card-accent">
+    <h2>🔁 Subscriptions Tab <span class="badge wip">wip</span></h2>
+    <h3>Dock → Analytics → Subscriptions</h3>
+    <ul>
+      <li><span class="feat-name">Auto-detected recurring payments</span><span class="badge done">done</span></li>
+      <li><span class="feat-name">User-managed subscriptions (add/edit/delete)</span><span class="badge wip">wip</span></li>
+      <li><span class="feat-name">Each card: unique color from rotating palette</span><span class="badge wip">wip</span></li>
+      <li><span class="feat-name">Link to transaction history entry</span><span class="badge wip">wip</span></li>
+      <li><span class="feat-name">Next due date display</span><span class="badge wip">wip</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>💼 Budgets Tab <span class="badge done">done</span></h2>
+    <h3>Dock → Analytics → Budgets</h3>
+    <ul>
+      <li><span class="feat-name">Per-category monthly limits</span></li>
+      <li><span class="feat-name">Green/amber/red progress bars</span></li>
+      <li><span class="feat-name">Over-budget + near-limit alerts</span></li>
+      <li><span class="feat-name">Overall spent vs budgeted summary</span></li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════ CHATBOT ══ -->
+<div class="section-label">Chatbot (Ask Bot)</div>
+<div class="grid g3">
+
+  <div class="card">
+    <h2>💬 Chat Mode <span class="badge done">done</span></h2>
+    <h3>Swipe right from Dashboard</h3>
+    <ul>
+      <li><span class="feat-name">On-device LLM (Qwen 0.5B / 0.6B via llama.cpp)</span></li>
+      <li><span class="feat-name">12-turn conversation history</span></li>
+      <li><span class="feat-name">System prompt with live financial context</span></li>
+      <li><span class="feat-name">Bullet/numbered list rendering</span></li>
+      <li><span class="feat-name">Markdown table rendering</span></li>
+      <li><span class="feat-name">Copy button on every message</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>🤖 Agent Mode <span class="badge done">done</span></h2>
+    <h3>Chat → Agent Mode toggle</h3>
+    <ul>
+      <li><span class="feat-name">Add transaction (structured form)</span></li>
+      <li><span class="feat-name">Record lend (structured form)</span></li>
+      <li><span class="feat-name">Modify transaction (inline form, pre-filled)</span></li>
+      <li><span class="feat-name">Delete transaction (confirmation)</span></li>
+      <li><span class="feat-name">Set budget for category</span></li>
+      <li><span class="feat-name">Math calculator (calculate 500*12)</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>📚 Session History <span class="badge done">done</span></h2>
+    <h3>Chat → History icon</h3>
+    <ul>
+      <li><span class="feat-name">Sessions persist per app-open in Room</span></li>
+      <li><span class="feat-name">Tap session → read-only viewer</span></li>
+      <li><span class="feat-name">Delete individual session</span></li>
+      <li><span class="feat-name">Delete all sessions</span></li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════ VAULT ══ -->
+<div class="section-label">Vault &amp; Security</div>
+<div class="grid g3">
+
+  <div class="card">
+    <h2>🔐 Password Vault <span class="badge done">done</span></h2>
+    <h3>Chat → Vault handle (swipe up) or Security icon</h3>
+    <ul>
+      <li><span class="feat-name">Add/edit/delete password entries</span></li>
+      <li><span class="feat-name">Fields: title, username, email, password, URL, notes</span></li>
+      <li><span class="feat-name">AES-256 encrypted via SQLCipher</span></li>
+      <li><span class="feat-name">Rich-text notes per entry</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>🔑 PIN + Biometric Lock <span class="badge done">done</span></h2>
+    <h3>App launch · Settings → Security</h3>
+    <ul>
+      <li><span class="feat-name">PIN setup (6-digit, salted SHA-256)</span></li>
+      <li><span class="feat-name">Biometric unlock (fingerprint/face)</span></li>
+      <li><span class="feat-name">Lock on background (SecurePreferences flag)</span></li>
+      <li><span class="feat-name">First-launch onboarding</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>🔒 Data Encryption <span class="badge done">done</span></h2>
+    <h3>Always-on</h3>
+    <ul>
+      <li><span class="feat-name">Room DB: SQLCipher AES-256-GCM</span></li>
+      <li><span class="feat-name">Preferences: Android EncryptedSharedPreferences</span></li>
+      <li><span class="feat-name">Passphrase derived from PIN at unlock</span></li>
+      <li><span class="feat-name">DB passphrase zeroed from memory after open</span></li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════ SETTINGS ══ -->
+<div class="section-label">Settings</div>
+<div class="grid g4">
+
+  <div class="card">
+    <h2>🎨 Appearance <span class="badge done">done</span></h2>
+    <ul>
+      <li><span class="feat-name">System / Dark / Light theme</span></li>
+      <li><span class="feat-name">Aurora-mesh animated background</span></li>
+      <li><span class="feat-name">Glassmorphism across all screens</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>📡 SMS <span class="badge done">done</span></h2>
+    <ul>
+      <li><span class="feat-name">Scan time picker (default 9 PM)</span></li>
+      <li><span class="feat-name">Scan Now button</span></li>
+      <li><span class="feat-name">Missing-permission banner</span></li>
+      <li><span class="feat-name">Exact-alarm permission prompt</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>🤖 AI Model <span class="badge done">done</span></h2>
+    <ul>
+      <li><span class="feat-name">Download GGUF model (HuggingFace)</span></li>
+      <li><span class="feat-name">Preset model list (0.5B/0.6B/1B)</span></li>
+      <li><span class="feat-name">Custom URL override</span></li>
+      <li><span class="feat-name">Status: Downloaded ✓ / Context ✓ / Warmup ✓</span></li>
+      <li><span class="feat-name">Delete model</span></li>
+    </ul>
+  </div>
+
+  <div class="card card-accent">
+    <h2>💹 Finance <span class="badge wip">wip</span></h2>
+    <ul>
+      <li><span class="feat-name">Income keyword chips (add/remove)</span><span class="badge wip">wip</span></li>
+      <li><span class="feat-name">Capital quick-edit</span><span class="badge wip">wip</span></li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════ DB SCHEMA ══ -->
+<div class="section-label">Database Schema (Room · SQLCipher · v7 target)</div>
+<div class="card" style="margin-bottom:14px;">
+  <table>
+    <thead>
+      <tr><th>Table</th><th>Key Fields</th><th>Version Added</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>transactions</code></td><td>id, amount, type, category, merchant, description, date, source, smsBody, isVerified, balance, rawSmsAddress, color, <em>additionalSmsData (v7)</em>, <em>investmentPlatform (v7)</em></td><td>v1 + v2 + v7</td></tr>
+      <tr><td><code>categories</code></td><td>id, name, icon, colorHex, monthlyBudget, needType (NEED/WANT/SAVINGS)</td><td>v1</td></tr>
+      <tr><td><code>budgets</code></td><td>id, month, year, categoryId, limitAmount, spentAmount</td><td>v1</td></tr>
+      <tr><td><code>sms_log</code></td><td>smsId (PK, Android SMS ID), processedAt</td><td>v1</td></tr>
+      <tr><td><code>chat_sessions</code></td><td>id, startedAt, endedAt, messageCount, title</td><td>v3</td></tr>
+      <tr><td><code>chat_messages</code></td><td>id, sessionId (FK→chat_sessions), role, text, timestamp</td><td>v3</td></tr>
+      <tr><td><code>passwords</code></td><td>id, title, username, email, password, url, notes, imagePaths, createdAt, updatedAt</td><td>v5</td></tr>
+      <tr><td><code>lend_records</code></td><td>id, friendName, description, amount, date, reminderDate, isRepaid, repaidAmount, referenceId, notes, <em>isOnline (v7)</em>, <em>linkedTransactionId (v7)</em>, <em>repaidTransactionId (v7)</em>, <em>repaidDate (v7)</em>, <em>repaidOnline (v7)</em></td><td>v6 + v7</td></tr>
+      <tr><td><code>savings_pots</code></td><td>id, name, amount, note, createdAt, status (ACTIVE/RELEASED/SPENT), resolvedAt</td><td>v7</td></tr>
+      <tr><td><code>user_subscriptions</code></td><td>id, name, amount, category, billingCycle, nextDueDate, linkedTransactionId, colorHex</td><td>v7</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══════════════════════════════════════════════ ARCHITECTURE ══ -->
+<div class="section-label">Architecture Overview</div>
+<div class="grid g2">
+  <div class="card">
+    <h2>Layers</h2>
+    <ul>
+      <li><span class="feat-name"><strong>Presentation</strong> — ViewModels + Compose Screens</span></li>
+      <li><span class="feat-name"><strong>Domain</strong> — Models, Repository interfaces, Use Cases</span></li>
+      <li><span class="feat-name"><strong>Data</strong> — Room DAOs, SMS/LLM/Export implementations</span></li>
+      <li><span class="feat-name"><strong>DI</strong> — Hilt modules (AppModule, DatabaseModule)</span></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Key Singletons</h2>
+    <ul>
+      <li><span class="feat-name"><code>AppPreferences</code> — SharedPreferences (theme, goals, capital)</span></li>
+      <li><span class="feat-name"><code>SecurePreferences</code> — EncryptedSharedPreferences (PIN, SMS ts)</span></li>
+      <li><span class="feat-name"><code>LlamaEngine</code> — on-device LLM inference singleton</span></li>
+      <li><span class="feat-name"><code>FinancialSyncCoordinator</code> — NET balance coordinator (Round 4)</span><span class="badge wip">wip</span></li>
+      <li><span class="feat-name"><code>FiniDatabase</code> — SQLCipher Room DB (v7)</span></li>
+    </ul>
+  </div>
+</div>
+
+<div class="card" style="margin-top:14px;color:var(--muted);font-size:0.78rem;">
+  Generated 2026-06-04 · Fini Android App · Kotlin + Jetpack Compose + Hilt + Room + SQLCipher + llama.cpp
+</div>
+
+</body>
+</html>

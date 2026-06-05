@@ -1,0 +1,38 @@
+# Built application files & build output
+build/
+app/build/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Native build intermediates
+.cxx/
+app/.cxx/
+
+# Gradle
+.gradle/
+.kotlin/
+local.properties
+
+# Android Studio / IntelliJ
+*.iml
+.idea/*
+!.idea/codeStyles/
+!.idea/inspectionProfiles/
+
+# Logs / OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Reference/template projects (note apps used for resource extraction — NOT compiled)
+reference/
+
+# Local llama.cpp release download (binaries live in app/src/main/jniLibs)
+llama-b9482/
+
+# Misc local artifacts
+PROGRESS.html
+captures/
+.externalNativeBuild/
