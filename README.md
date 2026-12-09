@@ -2,157 +2,107 @@
 
 > **Your money. Your phone. No cloud.**
 
-Fini is an open-source Android app that tracks your finances entirely on-device. Bank SMS messages are parsed automatically, an on-device LLM answers your questions, and every byte of data stays encrypted on your phone — nothing is ever sent to a server.
+Fini is a local-only Android personal finance application built for Indian users (`₹` / `en_IN`), combining automated bank & UPI SMS transaction parsing, an AES-256 SQLCipher encrypted Room database, and on-device GGUF LLM inference via `llama.cpp` over C++17 JNI—so no financial data ever leaves the device.
 
 ---
 
-## Screenshots
+## Intent
 
-<!-- PLACEHOLDER: Add screenshots here — dashboard, game home, chat, analytics, settings -->
-<!-- Suggested: dashboard_dark.png, dashboard_light.png, chat.png, analytics.png, game.png -->
-
----
-
-## Features
-
-### Core
-- **Automatic SMS parsing** — reads bank messages at 9 PM daily; extracts amount, merchant, debit/credit, and balance from SBI, HDFC, ICICI, Axis, Kotak, and 30+ Indian bank formats
-- **On-device LLM (Qwen3-0.6B)** — AI chat runs locally via llama.cpp; no data leaves the device
-- **Optional Groq cloud mode** — bring your own Groq API key for faster responses; key is stored in `EncryptedSharedPreferences`, never in code
-- **AES-256 encrypted database** — Room + SQLCipher; passphrase managed by `DatabasePassphraseManager`, never stored in plaintext
-- **Biometric / PIN auth gate** — all screens sit behind `AuthScreen`
-
-### Finance
-- **Double-entry ledger** — every transaction adjusts a running net-capital figure
-- **Budgets** — per-category monthly limits with animated progress bars and over-budget alerts
-- **Savings pots** — visual liquid-fill jars for earmarked goals
-- **Lending tracker** — record money given/received with contact names and statuses
-- **Subscription detection** — auto-detects recurring charges
-- **Analytics** — pie charts, trend lines, category breakdowns, custom date ranges
-- **CSV / PDF export**
-
-### UX
-- **Game home screen** — navigate the app by walking a top-down arcade café; stations open History, Chat, Vault, and Settings
-- **Glassmorphism design system** — custom `GlassCard`, `GlassSurface`, `GlassFilterChip`, `GlassBubble`, animated aurora background
-- **Full light + dark theme** — theme-aware text and glass tints throughout
-- **Password vault** — store arbitrary credentials, encrypted at rest
-- **Markdown chat renderer** — custom `MarkdownParser` + `RichTextEditor` for rich AI responses
+Built to solve a practical edge-AI problem: personal finance apps either require risky cloud account aggregation or ship brittle keyword rules alone. Fini runs the entire stack locally on Android—regex + LLM transaction categorization, 50/30/20 analytics, subscription cadence detection, an encrypted credential vault, and a tool-calling financial assistant.
 
 ---
 
-## Architecture
+## Architecture & Workflow
 
-```
-com.fini
-├── data/
-│   ├── db/          — Room entities, DAOs, FiniDatabase (SQLCipher v12)
-│   ├── llm/         — LlamaJNI (JNI bridge), LlamaEngine (singleton), GroqClient, ModelDownloader
-│   ├── sms/         — SmsParser (regex), SmsReader (ContentResolver), SenderWhitelist
-│   ├── chatbot/     — ChatBotAgent, FinancialIntentParser, ToolRegistry
-│   ├── export/      — CsvExporter, PdfExporter
-│   ├── preferences/ — AppPreferences, SecurePreferences, VaultPreferences
-│   └── repository/  — Repository implementations
-├── domain/
-│   ├── model/       — Pure Kotlin data classes
-│   ├── repository/  — Repository interfaces
-│   └── usecase/     — ProcessSmsUseCase, GetAnalyticsUseCase, DetectSubscriptionsUseCase, AdjustCapitalUseCase
-├── presentation/
-│   ├── theme/       — FiniTheme, GlassmorphismStyle (GlassCard, GlassSurface, GlassBubble, FiniBackground…)
-│   ├── auth/        — AuthScreen, AuthViewModel
-│   ├── main/        — MainScreen, FloatingDockNavBar, AddTransactionSheet
-│   ├── game/        — GameScreen (top-down arcade), GameArt (Canvas toolkit), GameViewModel
-│   ├── dashboard/   — DashboardScreen, DashboardViewModel
-│   ├── history/     — HistoryScreen, HistoryViewModel
-│   ├── analytics/   — AnalyticsScreen, AnalyticsViewModel
-│   ├── chatbot/     — ChatBotScreen, ChatBotViewModel
-│   ├── settings/    — SettingsScreen (tabbed), SettingsViewModel
-│   ├── budget/      — BudgetScreen, BudgetViewModel
-│   ├── vault/       — VaultScreen (password manager), VaultViewModel
-│   └── richtext/    — MarkdownParser, RichTextEditor
-├── di/              — Hilt modules (AppModule, DatabaseModule, RepositoryModule)
-├── worker/          — SmsProcessingWorker (WorkManager + Hilt)
-├── receiver/        — AlarmReceiver (9 PM daily), BootReceiver, AlarmScheduler
-└── notification/    — FiniNotificationManager, ClarificationActivity
+```mermaid
+flowchart TB
+    SMS[Incoming Bank / UPI SMS<br/>SmsReceiver · AlarmReceiver · BootReceiver] --> WM[WorkManager<br/>SmsProcessingWorker]
+    WM --> PARSE[SmsParser + SenderWhitelist<br/>& Deduplication]
+    PARSE -->|optional categorization| LLM[LlamaEngine · LlamaJNI<br/>llama.cpp b9482 C++17 JNI]
+    PARSE --> DB[(Room + SQLCipher DB<br/>FiniDatabase v7 · EncryptedSharedPreferences)]
+    UI[Jetpack Compose UI<br/>MainScreen · Dashboard · History · ChatBot · Analytics · Vault] --> UC[Domain UseCases<br/>Analytics · Subscriptions · FinancialSyncCoordinator]
+    UC --> DB
+    UI -->|Chat & Tool Calls| AGENT[ChatBotAgent + ToolRegistry<br/>6 FiniTools + IntentParser]
+    AGENT --> LLM
+    AGENT --> DB
 ```
 
-**Navigation model:** The game screen is the single home. Every secondary screen (History, Chat, Analytics, Settings, Vault, Add) opens as a `ModalBottomSheet` from in-game stations or the slim floating dock.
+### Package Layout (`app/src/main/kotlin/com/fini/`)
+
+| Package | Responsibility |
+|---|---|
+| `presentation/` | Auth gate (`AuthScreen`, 6-digit salted SHA-256 PIN + `BiometricPrompt`), 3-page `MainScreen` (`History` ↔ `Dashboard` ↔ `ChatBot`), `AnalyticsScreen` (6 tabs), `BudgetScreen`, `CategoriesScreen`, `VaultScreen` (encrypted password vault), `SettingsScreen` (5 tabs), `GlassmorphismStyle` M3 theme, and Markdown `richtext/` renderer. |
+| `domain/` | Models (`Transaction`, `Budget`, `Category`, `Goal`, `SavingsPot`, `LendRecord`, `UserSubscription`, `PasswordEntry`, `ChatSession`), repository interfaces, and use cases (`ProcessSmsUseCase`, `GetAnalyticsUseCase`, `DetectSubscriptionsUseCase`, `FinancialSyncCoordinator`, `GetIncompleteTransactionsUseCase`). |
+| `data/db/` | `FiniDatabase` (Room + SQLCipher `SupportOpenHelperFactory`, `version = 7`, 10 entities/DAOs, migrations `1→7`) and `DatabasePassphraseManager` (32-byte key in `EncryptedSharedPreferences`). |
+| `data/llm/` & `cpp/` | `LlamaJNI`, `Mutex`-serialized `LlamaEngine` (`nCtx = 1024`, `nThreads = 4`), `ModelDownloader` (resumable Hugging Face GGUF download into `filesDir/models/`), `CategorizationPrompt`, and `llama_jni.cpp` (`CMakeLists.txt` linking prebuilt `llama.cpp b9482` `arm64-v8a` `.so` libraries). |
+| `data/chatbot/` | Deterministic `FinancialIntentParser` + `DatePhraseParser`, `ChatBotAgent`, and `ToolRegistry` (`SearchTransactionsTool`, `DeepAnalyticsTool`, `BatchEditTool`, `ManageGoalsTool`, `SavingsPotsTool`, `PasswordVaultTool`). |
+| `data/sms/`, `export/`, `widget/`, `receiver/`, `worker/` | Bank SMS reader/parser, CSV/PDF exporters, Glance home-screen balance widget (`FiniBalanceWidget`), daily scheduled scan receivers, and `HiltWorkerFactory`-backed `SmsProcessingWorker`. |
 
 ---
 
-## Tech Stack
+## Requirements & Versions
 
-| Layer | Library |
-|-------|---------|
-| UI | Jetpack Compose + Material3 |
-| DI | Hilt |
-| Database | Room + SQLCipher (AES-256) |
-| On-device LLM | llama.cpp (JNI) — Qwen3-0.6B GGUF |
-| Online LLM (opt-in) | Groq Cloud API (bring your own key) |
-| Background work | WorkManager |
-| Secure prefs | EncryptedSharedPreferences |
-| Build | Gradle (Kotlin DSL), Spotless + ktlint |
-| Target | Android 8.0+ (API 26), arm64-v8a |
+- **Gradle:** `8.13` (`gradle-wrapper.properties`)
+- **Android Gradle Plugin:** `8.13.2`
+- **Kotlin / KSP:** `2.1.21` / `2.1.21-2.0.1` (JVM Target `17`)
+- **Android SDK:** `compileSdk = 36`, `targetSdk = 35`, `minSdk = 26` (Android 8.0+)
+- **NDK / Native:** CMake `3.22.1`, C++17, **`arm64-v8a` ABI only** (`x86_64` excluded because prebuilt `llama.cpp b9482` `.so` binaries are `arm64-v8a`)
+- **Core Libraries:** Jetpack Compose BOM `2025.05.01`, Hilt `2.56.2`, Room `2.7.1`, `sqlcipher-android` `4.5.7`, `glance` `1.1.1`, `biometric` `1.4.0-alpha07`, `security-crypto` `1.1.0-alpha06`, `vico` `2.1.2`, Spotless `6.25.0` (`ktlint` `1.2.1`)
 
----
-
-## Building
-
-**Requirements:** Android Studio Hedgehog or later, NDK r27, JDK 17.
-
-```powershell
-# Debug APK
-.\gradlew assembleDebug
-
-# Release APK
-.\gradlew assembleRelease
-
-# Unit tests
-.\gradlew test
-
-# Format (ktlint)
-.\gradlew spotlessApply
-
-# Compile check only
-.\gradlew compileDebugKotlin
-```
-
-> **Note:** The app builds for `arm64-v8a` only. `x86_64` is excluded because the llama.cpp `.so` files are not shipped for it. Use an arm64 system image or a physical device for emulator testing.
-
-### Model download
-
-On first launch the app prompts you to download the Qwen3-0.6B GGUF model (~400 MB). The model is stored in `context.filesDir/models/` and never leaves the device.
+### Supported On-Device Models (Downloaded In-App)
+No API keys or environment variables are needed. Inside **Settings → AI**, you can download a GGUF model to `filesDir/models/`:
+- `Qwen2.5-0.5B-Instruct-Q4_K_M.gguf` *(default)*
+- `Qwen2.5-1.5B-Instruct`
+- `Gemma-2-2B-IT`
+- Or any custom GGUF download URL
 
 ---
 
-## Privacy
+## How to Clone & Build
 
-| What | Where it goes |
-|------|---------------|
-| Bank SMS | Parsed on-device, stored in SQLCipher DB |
-| Transactions | Local Room DB only |
-| AI chat | Local LLM by default; Groq only if you opt in with your own key |
-| Groq API key | `EncryptedSharedPreferences` — never in source code or logs |
-| Passwords (vault) | SQLCipher, same encrypted DB |
-| Backups | Local file only — you choose the destination |
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/KarthikeyaSuppa/fini.git
+   cd fini
+   ```
 
-No analytics SDK. No crash reporter. No cloud sync. No ads.
+2. **Prerequisites**
+   - Android Studio (with Android SDK 36, Android NDK, CMake `3.22.1`, JDK 17)
+   - Physical `arm64-v8a` Android device or `arm64-v8a` emulator
+
+3. **Build & Test**
+   ```powershell
+   # Build Debug APK
+   .\gradlew assembleDebug
+
+   # Run unit tests
+   .\gradlew test
+
+   # Format check / apply
+   .\gradlew spotlessApply
+   ```
+   > **Current Development Note:** The latest commit (`fix: light-mode visibility...`) started a UI/SMS refactor (`FloatingDockNavBar`, `HistoryScreen`, `GlassmorphismStyle`, and `schemas/8.json`) that requires completing those refactor hooks before `assembleDebug` builds cleanly.
 
 ---
 
-## Contributing
+## Privacy Summary
 
-Pull requests are welcome. Please run `.\gradlew spotlessApply` before submitting — CI will fail on formatting errors.
+| Data Type | Storage & Processing |
+|---|---|
+| Bank / UPI SMS | Parsed locally on-device (`SmsParser` + optional local `LlamaEngine`) |
+| Ledger & Vault | Room + SQLCipher AES-256 database (`EncryptedSharedPreferences` passphrase) |
+| AI Chat & Tools | Local `llama.cpp` inference only — zero network telemetry or cloud inference |
+| Backups | User-triggered local CSV / PDF exports |
 
-For large changes, open an issue first to discuss the approach.
+---
+
+## Version Changes & Evolution
+
+- **June 5, 2026:** Initial Fini codebase (`FiniDatabase v7`, `llama.cpp b9482` C++17 JNI integration, Jetpack Compose UI, Hilt DI, SMS WorkManager pipeline, Glance widget, Password Vault, unit tests).
+- **June 12, 2026:** Light-mode visibility pass, `AddTransactionSheet`, `schemas/8.json` preview, and documentation updates.
 
 ---
 
 ## License
 
-[MIT](LICENSE)
-
----
-
-<!-- PLACEHOLDER: Add badge row here -->
-<!-- Example: ![Build](https://github.com/YOUR_USERNAME/fini/actions/workflows/build.yml/badge.svg) -->
-<!-- Add a LICENSE file and update the badge link once the repo is live -->
+Copyright (c) 2026 Karthikeya Suppa. **All Rights Reserved.** See [LICENSE](LICENSE) for details. Third-party `ggml` / `llama.cpp` native binaries remain subject to [their original MIT license](app/src/main/jniLibs/arm64-v8a/LICENSE).
